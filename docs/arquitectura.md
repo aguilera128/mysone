@@ -404,6 +404,8 @@ class AppContainer(val app: Application) {
 - **«ñ» partida** («espa ol», «ma ana»): solo con Canary, `cleanText(fixEnye = true)` las une con una lista
   cerrada de palabras. Es sobre todo un artefacto de las voces TTS; con voz humana Canary acierta la «ñ» y
   Parakeet no parte ninguna (08 §3).
+- **Bucles y tokens sueltos** de Canary con audio malo («sí sí sí…», `<|nodiarize|>`): `cleanText` quita los tokens y
+  deja una vez lo repetido 10 o más veces; un trozo que es todo bucle cuenta como nada dicho (10 §7).
 - Descarga de modelos con `DownloadManager` a `getExternalFilesDir("models-tmp")`, verificación de
   tamaño y SHA-256 (los de `03` §4.2), y movido a `filesDir/models/<id>/`. Opción "solo Wi-Fi" por
   defecto. URLs de Hugging Face fijadas a commit (03 §4.2). Una descarga que espera Wi-Fi o red se consulta cada

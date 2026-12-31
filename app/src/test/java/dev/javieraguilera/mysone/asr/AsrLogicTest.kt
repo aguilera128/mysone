@@ -197,6 +197,29 @@ class AsrLogicTest {
         assertEquals("", cleanText(""))
     }
 
+    @Test fun `quita los tokens de control que deja escapar Canary`() {
+        assertEquals("Antonio estaba ya de pie.", cleanText("<|nodiarize|><|nodiarize|> Antonio estaba ya de pie."))
+        assertEquals("", cleanText("<|nodiarize|>".repeat(100)))
+    }
+
+    @Test fun `recorta los bucles de Canary`() {
+        assertEquals("", cleanText("sí ".repeat(460)))
+        assertEquals("", cleanText("Sí, " + "sí, ".repeat(88)))
+        assertEquals("Oh, no.", cleanText("Oh" + ", no".repeat(62) + "."))
+        assertEquals("Una factura de tarjeta de crédito.", cleanText("Una factura de tarjeta" + " de crédito".repeat(12) + "."))
+        assertEquals("Hola. Que la verdad es adiós", cleanText("Hola. " + "Que la verdad es ".repeat(26) + "adiós"))
+    }
+
+    @Test fun `no toca las repeticiones que se dicen de verdad`() {
+        listOf(
+            "Ah, vale, perdón, sí, sí, sí, sí, que reconozco ese pago.",
+            "El código es siete siete siete siete siete siete.",
+            "¿Qué pasa con la comida? ¿Qué pasa con la comida? ¿Qué pasa con la comida?",
+            "no no no no no no no no no",
+            "0 0 0 0 0 0 0 0 0 0 0 0",
+        ).forEach { assertEquals(it, cleanText(it)) }
+    }
+
     @Test fun `recupera la ñ que Canary cambia por un corte de palabra`() {
         assertEquals("Hola, esto es una prueba de transcripción en español.", cleanText("Hola, esto es una prueba de transcripción en espa ol.", fixEnye = true))
         assertEquals("El niño de España tiene cinco años.", cleanText("El ni o de Espa a tiene cinco a os.", fixEnye = true))

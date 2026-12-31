@@ -130,7 +130,7 @@ un «sí» suelto cuesta menos que inventar texto.
 |---|---|---|
 | Modelo recomendado | **Por RAM** (`recommendedModelId(deviceRamGb())`): Parakeet v3 con **≥ 6 GB**; Canary con menos o si no se sabe | Parakeet es el más preciso (2,8 % frente a 9,2 %, 42/42 «ñ», cifras). Pica en ~1,1 GB (WS) / ~1,3 GB (privada); el Memory Limiter de Android 17 deja 2 GiB a un servicio en primer plano con 6 GB y 1 GiB con 4 GB (07 P8) |
 | Modelo ligero | Canary 180M sigue en el catálogo y es el valor por defecto de `AppSettings.asrModelId` | 207 MB, ~0,75–0,9 GB de pico, idioma forzado |
-| Descartados | FastConformer es-1424 (se come números), Nemotron 3.5 (lento), Whisper small (lento, peor con voz humana) | §4 |
+| Descartados | FastConformer es-1424 (se come números), Nemotron 3.5 (lento), Whisper small (lento, peor con voz humana), TinyASR (cambia los miles redondos; 30-dic-2026) | §4 y `10-tinyasr.md` |
 | Parche de la «ñ» | Se mantiene, solo con Canary | §3 |
 | Autoprueba | `assets/selftest_es.wav` pasa a «Hola, esto es una prueba de transcripción de voz.» (sin «ñ») | La antigua enseñaba «espa ol» con Canary aunque el modelo funcione. Los dos modelos transcriben la nueva exacta |
 | VAD | `minSpeechDuration` sigue en 0,25 | §5 |

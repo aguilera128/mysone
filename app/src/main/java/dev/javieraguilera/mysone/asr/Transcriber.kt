@@ -217,10 +217,35 @@ internal fun OfflineRecognizer.transcribeText(samples: FloatArray, sampleRate: I
 private val WHITESPACE = Regex("\\s+")
 private val LETTER_OR_DIGIT = Regex("[\\p{L}\\p{N}]")
 
-/** Espacios normalizados y, con [fixEnye], «ñ» recuperadas. Sin letras ni cifras (".", "¿?" sobre ruido) cuenta como nada dicho. */
+// Canary con audio malo (ruido, teléfono en el bolsillo) deja a veces dos fallos (docs/investigacion/10-tinyasr.md §7):
+// tokens de control en el texto («<|nodiarize|>») y bucles («sí sí sí…» hasta agotar los tokens).
+private val CONTROL_TOKEN = Regex("<\\|[^<>|]*\\|>")
+
+// Una palabra o frase corta 10 o más veces seguidas, separada solo por espacios o signos. Por debajo no se toca: «sí,
+// sí, sí» se dice de verdad y un teléfono puede llevar seis sietes seguidos. Sin \b: en Java no cuenta la «í» como letra.
+// ponytail: umbral fijo; quien diga «no» diez veces seguidas lo verá una vez (o ninguna, si no dijo nada más).
+private val LOOP = Regex(
+    "(?<![\\p{L}\\p{N}])(\\p{L}.{0,79}?)(?:[^\\p{L}\\p{N}]+\\1(?![\\p{L}\\p{N}])){9,}",
+    RegexOption.IGNORE_CASE,
+)
+
+/**
+ * Deja una sola vez lo repetido. Si no hay nada más, "": ahí Canary no ha entendido el audio (hasta con ruido blanco
+ * escribe «sí sí sí…») y un «sí» suelto sería inventado.
+ */
+private fun collapseLoops(text: String): String {
+    if (!LETTER_OR_DIGIT.containsMatchIn(text.replace(LOOP, ""))) return ""
+    return text.replace(LOOP) { it.groupValues[1] }
+}
+
+/**
+ * Sin tokens de control ni bucles, espacios normalizados y, con [fixEnye], «ñ» recuperadas. Sin letras ni cifras
+ * (".", "¿?" sobre ruido) cuenta como nada dicho.
+ */
 internal fun cleanText(raw: String, fixEnye: Boolean = false): String {
-    val spaced = raw.trim().replace(WHITESPACE, " ")
-    val text = if (fixEnye) restoreEnye(spaced) else spaced
+    val spaced = raw.replace(CONTROL_TOKEN, " ").trim().replace(WHITESPACE, " ")
+    val single = collapseLoops(spaced)
+    val text = if (fixEnye) restoreEnye(single) else single
     return if (LETTER_OR_DIGIT.containsMatchIn(text)) text else ""
 }
 
